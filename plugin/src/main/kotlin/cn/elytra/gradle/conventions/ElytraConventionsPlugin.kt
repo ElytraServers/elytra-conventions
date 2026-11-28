@@ -11,27 +11,27 @@ import org.gradle.jvm.tasks.Jar
  */
 public abstract class ElytraConventionsPlugin : Plugin<Project> {
 	override fun apply(project: Project) {
-
 		// Use extension to allow lazy loading
-		val extension = project.extensions.create(
-			"elytraModpackVersion",
-			ModpackVersionExtension::class.java
-		)
+		val extension =
+			project.extensions.create(
+				"elytraModpackVersion",
+				ModpackVersionExtension::class.java,
+			)
 
 		project.tasks.register("listAvailableManifests", ListAvailableManifestsTask::class.java)
 
 		// Attach manifest version to JAR
 		project.afterEvaluate {
-			if(extension.attachManifestVersionToJar.get()) {
+			if (extension.attachManifestVersionToJar.get()) {
 				val jarTask = project.tasks.findByName("jar")
-				if(jarTask is Jar) {
-					jarTask.archiveVersion.set(project.provider {
-						project.version.toString() + "+" + extension.gtnhVersion.get()
-					})
+				if (jarTask is Jar) {
+					jarTask.archiveVersion.set(
+						project.provider {
+							project.version.toString() + "+" + extension.gtnhVersion.get()
+						},
+					)
 				}
 			}
 		}
-
 	}
-
 }

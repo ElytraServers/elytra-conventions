@@ -7,7 +7,6 @@ import org.gradle.work.DisableCachingByDefault
 
 @DisableCachingByDefault
 public abstract class ListAvailableManifestsTask : DefaultTask() {
-
 	@TaskAction
 	public fun execute() {
 		val manifests = ManifestUtils.listManifests().mapKeys { it.key.removeSuffix(".json") }
@@ -16,5 +15,4 @@ public abstract class ListAvailableManifestsTask : DefaultTask() {
 			println(filename.padEnd(longestVersionLength, ' ') + " => " + fileUrl)
 		}
 	}
-
 }
