@@ -15,7 +15,7 @@ public class TestProjectPlugin {
         return TestSettingsPlugin.lastFiveVersions();
     }
 
-    @ParameterizedTest(name = "#{index} | GTNH {0}")
+    @ParameterizedTest(name = "Test Project Plugin #{index} | GTNH {0}")
     @MethodSource("lastFiveVersions")
     void test(String version, @TempDir Path projectDir) {
         HelperKt.writeTextFromClasspath(

@@ -22,7 +22,7 @@ public class TestSettingsPlugin {
         }
     }
 
-    @ParameterizedTest(name = "#{index} | GTNH {0}")
+    @ParameterizedTest(name = "Test Settings Plugin #{index} | GTNH {0}")
     @MethodSource("lastFiveVersions")
     void test(final String version, final @TempDir Path projectDir) {
         HelperKt

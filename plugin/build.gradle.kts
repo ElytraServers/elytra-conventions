@@ -1,3 +1,5 @@
+import org.gradle.api.tasks.testing.logging.TestLogEvent
+
 plugins {
 	`java-gradle-plugin`
 	`kotlin-dsl`
@@ -118,4 +120,9 @@ mavenPublishing {
 
 tasks.test {
 	useJUnitPlatform()
+
+	testLogging {
+		events(TestLogEvent.PASSED, TestLogEvent.SKIPPED, TestLogEvent.FAILED)
+		displayGranularity = -1
+	}
 }
