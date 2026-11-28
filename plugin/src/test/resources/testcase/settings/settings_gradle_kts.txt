@@ -1,0 +1,11 @@
+plugins {
+	id("cn.elytra.gradle.conventions.settings")
+}
+
+elytra {
+	versionCatalogs {
+		create("nh") {
+			version = "@VERSION@"
+		}
+	}
+}
