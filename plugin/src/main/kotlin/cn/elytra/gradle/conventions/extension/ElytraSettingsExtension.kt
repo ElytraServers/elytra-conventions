@@ -10,7 +10,6 @@ import javax.inject.Inject
  */
 @ApiStatus.AvailableSince("1.2.0")
 public abstract class ElytraSettingsExtension {
-
 	@get:Inject
 	internal abstract val objectFactory: ObjectFactory
 
@@ -21,5 +20,4 @@ public abstract class ElytraSettingsExtension {
 	 */
 	public val versionCatalogs: NamedDomainObjectContainer<VersionCatalog> =
 		objectFactory.domainObjectContainer(VersionCatalog::class.java)
-
 }

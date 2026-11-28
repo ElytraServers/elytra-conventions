@@ -17,7 +17,6 @@ import java.net.http.HttpRequest
 import java.net.http.HttpResponse
 
 internal object ManifestUtils {
-
 	private const val MANIFEST_URL_TEMPLATE =
 		"https://raw.githubusercontent.com/GTNewHorizons/DreamAssemblerXXL/refs/heads/master/releases/manifests/%s.json"
 	private const val GITHUB_REPO_CONTENT_API =
@@ -31,37 +30,54 @@ internal object ManifestUtils {
 	private val httpClient = HttpClient.newBuilder().build()
 	private val gson = GsonBuilder().setPrettyPrinting().create()
 
-	private fun loadManifestFromGithub(manifestVersion: String): Result<Manifest> = runCatching {
-		val url = MANIFEST_URL_TEMPLATE.format(manifestVersion)
-		val request = HttpRequest.newBuilder(URI(url)).build()
-		val response = httpClient.send(request, HttpResponse.BodyHandlers.ofInputStream())
-		gson.fromJson(response.body().bufferedReader(), Manifest::class.java)
-	}
-
-	private fun getManifestCacheFile(project: Project, manifestVersion: String): File {
-		return project.layout.buildDirectory.dir("elytra_conventions").get().file("${manifestVersion}.json").asFile
-	}
-
-	private fun loadManifestFromCache(project: Project, manifestVersion: String): Result<Manifest> = runCatching {
-		val file = getManifestCacheFile(project, manifestVersion)
-		if(!file.exists()) {
-			throw FileNotFoundException("Manifest file wasn't found")
+	private fun loadManifestFromGithub(manifestVersion: String): Result<Manifest> =
+		runCatching {
+			val url = MANIFEST_URL_TEMPLATE.format(manifestVersion)
+			val request = HttpRequest.newBuilder(URI(url)).build()
+			val response = httpClient.send(request, HttpResponse.BodyHandlers.ofInputStream())
+			gson.fromJson(response.body().bufferedReader(), Manifest::class.java)
 		}
 
-		gson.fromJson(file.bufferedReader(Charsets.UTF_8), Manifest::class.java)
-	}
+	private fun getManifestCacheFile(
+		project: Project,
+		manifestVersion: String,
+	): File =
+		project.layout.buildDirectory
+			.dir("elytra_conventions")
+			.get()
+			.file("$manifestVersion.json")
+			.asFile
 
-	private fun tryRemoveManifestCache(project: Project, manifestVersion: String) = suppressException {
+	private fun loadManifestFromCache(
+		project: Project,
+		manifestVersion: String,
+	): Result<Manifest> =
+		runCatching {
+			val file = getManifestCacheFile(project, manifestVersion)
+			if (!file.exists()) {
+				throw FileNotFoundException("Manifest file wasn't found")
+			}
+
+			gson.fromJson(file.bufferedReader(Charsets.UTF_8), Manifest::class.java)
+		}
+
+	private fun tryRemoveManifestCache(
+		project: Project,
+		manifestVersion: String,
+	) = suppressException {
 		getManifestCacheFile(project, manifestVersion).delete()
 	}
 
-	private fun trySaveManifestCache(project: Project, manifestVersion: String, manifest: Manifest) =
-		suppressException {
-			val file = getManifestCacheFile(project, manifestVersion)
-			file.parentFile.mkdirs()
-			file.createNewFile()
-			file.writeText(gson.toJson(manifest))
-		}
+	private fun trySaveManifestCache(
+		project: Project,
+		manifestVersion: String,
+		manifest: Manifest,
+	) = suppressException {
+		val file = getManifestCacheFile(project, manifestVersion)
+		file.parentFile.mkdirs()
+		file.createNewFile()
+		file.writeText(gson.toJson(manifest))
+	}
 
 	/**
 	 * Load the [Manifest].
@@ -74,17 +90,18 @@ internal object ManifestUtils {
 		manifestVersion: String,
 		allowFromCaching: Boolean,
 	): Manifest {
-		if(allowFromCaching) {
+		if (allowFromCaching) {
 			val fromCache = loadManifestFromCache(project, manifestVersion)
-			if(fromCache.isSuccess) {
+			if (fromCache.isSuccess) {
 				return fromCache.getOrThrow()
 			} else {
 				tryRemoveManifestCache(project, manifestVersion)
 			}
 		}
 
-		val manifest = loadManifestFromGithub(manifestVersion)
-			.getOrThrow { IllegalStateException("Failed to load the manifest from Github", it) }
+		val manifest =
+			loadManifestFromGithub(manifestVersion)
+				.getOrThrow { IllegalStateException("Failed to load the manifest from Github", it) }
 		trySaveManifestCache(project, manifestVersion, manifest)
 		return manifest
 	}
@@ -96,7 +113,11 @@ internal object ManifestUtils {
 	 * except the ones in [FORCE_REFRESH_VERSIONS].
 	 * Otherwise, it is loaded from Github.
 	 */
-	internal fun getManifest(project: Project, manifestVersion: String, allowFromCaching: Boolean = true): Manifest {
+	internal fun getManifest(
+		project: Project,
+		manifestVersion: String,
+		allowFromCaching: Boolean = true,
+	): Manifest {
 		val allowFromCaching = allowFromCaching && manifestVersion !in FORCE_REFRESH_VERSIONS
 		return getManifestInternal(project, manifestVersion, allowFromCaching)
 	}
@@ -104,12 +125,11 @@ internal object ManifestUtils {
 	/**
 	 * Extract the mod version info to a map keyed by the mod name.
 	 */
-	internal fun extractManifestToMap(manifest: Manifest): Map<String, String> {
-		return sequenceOf(manifest.github_mods, manifest.external_mods)
+	internal fun extractManifestToMap(manifest: Manifest): Map<String, String> =
+		sequenceOf(manifest.github_mods, manifest.external_mods)
 			.flatMap { it.entries }
 			.map { (name, mod) -> name to mod.version }
 			.toMap()
-	}
 
 	private fun listManifestsFromGithub(): Result<Map<String, String>> /* Manifest File Name -> Manifest File URL */ =
 		runCatching {
@@ -117,14 +137,15 @@ internal object ManifestUtils {
 			val request = HttpRequest.newBuilder(URI(url)).build()
 			val response = httpClient.send(request, HttpResponse.BodyHandlers.ofInputStream())
 			val arr = gson.fromJson(response.body().bufferedReader(Charsets.UTF_8), JsonArray::class.java)
-			arr.map { it as JsonObject }.associate { it["name"].asString to it["html_url"].asString }
+			arr
+				.map { it as JsonObject }
+				.associate { it["name"].asString to it["html_url"].asString }
 				.filter { (filename, _) -> filename.endsWith(".json") }
 		}
 
-	internal fun listManifests(): Map<String, String> {
-		return listManifestsFromGithub()
+	internal fun listManifests(): Map<String, String> =
+		listManifestsFromGithub()
 			.getOrThrow { IllegalStateException("Failed to load the manifest from Github", it) }
-	}
 
 	internal fun loadManifestV2(
 		version: String,
@@ -133,15 +154,15 @@ internal object ManifestUtils {
 	): Manifest {
 		val canUseCache = useCache && version !in FORCE_REFRESH_VERSIONS
 		// from caches
-		if(canUseCache) {
-			val path = manifestDirectory.resolve("${version}.json")
+		if (canUseCache) {
+			val path = manifestDirectory.resolve("$version.json")
 			try {
 				return gson.fromJson(path.bufferedReader(Charsets.UTF_8), Manifest::class.java)
-			} catch(readException: Exception) {
+			} catch (readException: Exception) {
 				// it's ok, we can accept this failure.
 				try {
-					if(path.exists()) path.delete()
-				} catch(deleteException: Exception) {
+					if (path.exists()) path.delete()
+				} catch (deleteException: Exception) {
 					// well, in this case, we throw it up.
 					deleteException.addSuppressed(readException)
 					throw deleteException
@@ -155,16 +176,24 @@ internal object ManifestUtils {
 	}
 }
 
-internal fun Project.loadManifest(version: String, useCache: Boolean = true) =
-	ManifestUtils.loadManifestV2(
-		version = version,
-		manifestDirectory = layout.buildDirectory.dir("elytra_conventions").get().asFile,
-		useCache = useCache,
-	)
+internal fun Project.loadManifest(
+	version: String,
+	useCache: Boolean = true,
+) = ManifestUtils.loadManifestV2(
+	version = version,
+	manifestDirectory =
+		layout.buildDirectory
+			.dir("elytra_conventions")
+			.get()
+			.asFile,
+	useCache = useCache,
+)
 
-internal fun Settings.loadManifest(version: String, useCache: Boolean = true) =
-	ManifestUtils.loadManifestV2(
-		version = version,
-		manifestDirectory = gradle.gradleUserHomeDir.resolve("elytra-conventions"),
-		useCache = useCache,
-	)
+internal fun Settings.loadManifest(
+	version: String,
+	useCache: Boolean = true,
+) = ManifestUtils.loadManifestV2(
+	version = version,
+	manifestDirectory = gradle.gradleUserHomeDir.resolve("elytra-conventions"),
+	useCache = useCache,
+)

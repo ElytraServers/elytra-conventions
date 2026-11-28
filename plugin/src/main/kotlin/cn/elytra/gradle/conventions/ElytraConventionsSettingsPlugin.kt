@@ -17,7 +17,8 @@ public class ElytraConventionsSettingsPlugin : Plugin<Settings> {
 		// load extension to grab the version
 		val elytra = settings.extensions.create("elytra", ElytraSettingsExtension::class.java)
 
-		settings.gradle.settingsEvaluated { // run the logic later, so that the values can be loaded correctly.
+		settings.gradle.settingsEvaluated {
+			// run the logic later, so that the values can be loaded correctly.
 			settings.dependencyResolutionManagement {
 				versionCatalogs {
 					elytra.versionCatalogs.forEach { versionCatalog ->
@@ -29,7 +30,7 @@ public class ElytraConventionsSettingsPlugin : Plugin<Settings> {
 						try {
 							val manifest = settings.loadManifest(version, useCache)
 							create(name) { buildVersionCatalog(manifest) }
-						} catch(e: Exception) {
+						} catch (e: Exception) {
 							logger.error("Failed to initialize version catalog {} ({})", name, version, e)
 						}
 					}
@@ -39,7 +40,8 @@ public class ElytraConventionsSettingsPlugin : Plugin<Settings> {
 	}
 
 	private fun VersionCatalogBuilder.buildVersionCatalog(manifest: Manifest) {
-		ManifestUtils.extractManifestToMap(manifest)
+		ManifestUtils
+			.extractManifestToMap(manifest)
 			.forEach { (name, version) ->
 				val aliasName = Util.intoCamelCase(name)
 				version(aliasName, version)
