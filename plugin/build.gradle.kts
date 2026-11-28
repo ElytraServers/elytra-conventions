@@ -32,6 +32,11 @@ dependencies {
 	compileOnly(gradleApi())
 
 	implementation("com.google.code.gson:gson:2.15.0")
+
+	testImplementation(platform("org.junit:junit-bom:6.1.3"))
+	testImplementation("org.junit.jupiter:junit-jupiter")
+	testImplementation(gradleTestKit())
+	testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
 gradlePlugin {
@@ -109,4 +114,8 @@ mavenPublishing {
 
 	publishToMavenCentral()
 	signAllPublications()
+}
+
+tasks.test {
+	useJUnitPlatform()
 }

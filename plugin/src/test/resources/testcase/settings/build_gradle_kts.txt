@@ -1,0 +1,16 @@
+plugins {
+	id("java")
+}
+
+repositories {
+	mavenCentral()
+	maven {
+		url = uri("https://nexus.gtnewhorizons.com/repository/public/")
+	}
+}
+
+dependencies {
+	println("Hello from the Testing Temporary Project!")
+	println("GT5U: ${nh.versions.gt5Unofficial.get()}")
+	implementation(nh.gt5Unofficial)
+}
