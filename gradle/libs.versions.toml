@@ -1,0 +1,6 @@
+[plugins]
+gitVersion = { id = "com.palantir.git-version", version = "5.2.0" }
+mavenPublish = { id = "com.vanniktech.maven.publish", version = "0.37.0" }
+
+[libraries]
+gson = { module = "com.google.code.gson:gson", version = "2.15.0" }
