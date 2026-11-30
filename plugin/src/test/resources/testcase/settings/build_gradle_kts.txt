@@ -1,3 +1,5 @@
+import cn.elytra.gradle.conventions.devVariant
+
 plugins {
 	id("java")
 }
@@ -13,4 +15,5 @@ dependencies {
 	println("Hello from the Testing Temporary Project!")
 	println("GT5U: ${nh.versions.gt5Unofficial.get()}")
 	implementation(nh.gt5Unofficial)
+	implementation(devVariant(nh.botania))
 }
