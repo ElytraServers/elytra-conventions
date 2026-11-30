@@ -128,14 +128,16 @@ internal object ManifestUtils {
 	internal fun extractManifestToMap(manifest: Manifest): Map<String, String> =
 		sequenceOf(manifest.github_mods, manifest.external_mods)
 			.flatMap { it.entries }
-			.map { (name, mod) -> name to mod.version }
-			.toMap()
+			.associate { (name, mod) -> name to mod.version }
 
-	private fun listManifestsFromGithub(): Result<Map<String, String>> /* Manifest File Name -> Manifest File URL */ =
+	// Manifest File Name -> Manifest File URL
+	private fun listManifestsFromGithub(): Result<Map<String, String>> =
 		runCatching {
 			val url = GITHUB_REPO_CONTENT_API.format(GTNH_OWNER, MANIFEST_REPO, MANIFEST_DIR_PATH)
 			val request = HttpRequest.newBuilder(URI(url)).build()
 			val response = httpClient.send(request, HttpResponse.BodyHandlers.ofInputStream())
+			// without an API key, it can be possible to reach the rate limit. (403)
+			if (response.statusCode() != 200) error("Unable to get the Manifest from GitHub with code ${response.statusCode()}")
 			val arr = gson.fromJson(response.body().bufferedReader(Charsets.UTF_8), JsonArray::class.java)
 			arr
 				.map { it as JsonObject }
