@@ -1,6 +1,7 @@
 plugins {
 	`kotlin-dsl`
-	alias(libs.plugins.mavenPublish)
+	id("my-gradle-plugin")
+	id("my-publishing")
 }
 
 repositories {
@@ -17,49 +18,12 @@ kotlin {
 	explicitApi()
 }
 
-gradlePlugin {
-	plugins {
-		create("settings") {
-			id = "cn.elytra.gradle.conventions.settings"
-			implementationClass = "cn.elytra.gradle.conventions.ElytraConventionsSettingsPlugin"
-			displayName = "Elytra Conventions"
-			description = "Nothing, just a conventions."
-			tags = listOf("Minecraft")
-		}
-	}
-
-	website = "https://github.com/ElytraServers/elytra-conventions"
-	vcsUrl = "https://github.com/ElytraServers/elytra-conventions"
+myGradlePlugin {
+	pluginId = "cn.elytra.gradle.conventions.settings"
+	implementationClass = "cn.elytra.gradle.conventions.ElytraConventionsSettingsPlugin"
 }
 
-mavenPublishing {
-	coordinates("cn.elytra", "elytra-conventions", project.version.toString().removePrefix("v"))
-
-	publishToMavenCentral(automaticRelease = true)
-	signAllPublications()
-
-	pom {
-		name = "Elytra Conventions Plugins"
-		description = "A convention Gradle plugin for GTNewHorizons specific region."
-		inceptionYear = "2026"
-		url = "https://github.com/ElytraServers/elytra-conventions"
-		licenses {
-			license {
-				name = "MIT License"
-				url = "https://github.com/ElytraServers/elytra-conventions/blob/master/LICENSE"
-			}
-		}
-		developers {
-			developer {
-				id = "taskeren"
-				name = "Taskeren"
-				email = "r0yalist@outlook.com"
-			}
-		}
-		scm {
-			connection = "scm:git:git://github.com/ElytraServers/elytra-conventions.git"
-			developerConnection = "scm:git:ssh://github.com/ElytraServers/elytra-conventions.git"
-			url = "https://github.com/ElytraServers/elytra-conventions"
-		}
-	}
+myPublishing {
+	artifactId = "elytra-conventions-settings"
+	pomName = "Elytra Conventions: Settings"
 }
