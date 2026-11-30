@@ -17,6 +17,8 @@ public class ElytraConventionsSettingsPlugin : Plugin<Settings> {
 		// load extension to grab the version
 		val elytra = settings.extensions.create("elytra", ElytraSettingsExtension::class.java)
 
+		// verbose: the catalog name -> the catalog contained alias names and versions
+		val exported = mutableMapOf<String, Map<String, String>>()
 		settings.gradle.settingsEvaluated {
 			// run the logic later, so that the values can be loaded correctly.
 			settings.dependencyResolutionManagement {
@@ -29,7 +31,10 @@ public class ElytraConventionsSettingsPlugin : Plugin<Settings> {
 
 						try {
 							val manifest = settings.loadManifest(version, useCache)
-							create(name) { buildVersionCatalog(manifest) }
+							val exportedVersion = mutableMapOf<String, String>()
+							create(name) { buildVersionCatalog(manifest, exportedVersion) }
+							// verbose
+							exported[name] = exportedVersion
 						} catch (e: Exception) {
 							logger.error("Failed to initialize version catalog {} ({})", name, version, e)
 						}
@@ -37,9 +42,26 @@ public class ElytraConventionsSettingsPlugin : Plugin<Settings> {
 				}
 			}
 		}
+
+		// verbose
+		@Suppress("UnstableApiUsage")
+		val buildDir = settings.layout.rootDirectory.dir("build/elytra")
+		exported.forEach { (name, data) ->
+			// prepare the file
+			val output = buildDir.file("catalog-$name.json")
+			val outputFile = output.asFile
+			outputFile.parentFile.mkdirs()
+			if (!outputFile.exists()) outputFile.createNewFile()
+			// write the file with contained alias and versions
+			val exportedText = data.entries.joinToString("\n") { (aliasName, version) -> "$aliasName\t$version" }
+			outputFile.writeText(exportedText)
+		}
 	}
 
-	private fun VersionCatalogBuilder.buildVersionCatalog(manifest: Manifest) {
+	private fun VersionCatalogBuilder.buildVersionCatalog(
+		manifest: Manifest,
+		exportedVersions: MutableMap<String, String>,
+	) {
 		ManifestUtils
 			.extractManifestToMap(manifest)
 			.forEach { (name, version) ->
@@ -47,6 +69,8 @@ public class ElytraConventionsSettingsPlugin : Plugin<Settings> {
 				version(aliasName, version)
 				if (name in manifest.github_mods) {
 					library(aliasName, GTNH_GROUP, name).versionRef(aliasName)
+					// verbose: the alias name (camel-cased name and the version)
+					exportedVersions[aliasName] = version
 				}
 			}
 	}
