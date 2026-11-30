@@ -25,10 +25,10 @@ jobs:
         uses: gradle/actions/setup-gradle@v6
 
       - name: Build with Gradle
-        run: ./gradlew :elytra-conventions:build
+        run: ./gradlew build
 
       - name: Publish to Gradle Plugin Portal
-        run: ./gradlew :elytra-conventions:publish
+        run: ./gradlew publish
         env:
           ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ secrets.MC_USERNAME }}
           ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ secrets.MC_PASSWORD }}
